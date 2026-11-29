@@ -32,3 +32,34 @@ Before the build, I used AI (Claude and Gemini) to plan the work, review my read
 - **Api:** the HTTP layer only.
 - **UI:** the MVC viewer; it calls the API over HTTP and references no other project.
 - **UnitTests / IntegrationTests:** business rules without a database; the concurrency fix against a real SQL Server.
+
+---
+
+## 2. Testing Prompt
+
+**Tool:** Claude
+
+**Prompt:**
+> I will be using Claude to assist with writing the Unit and Integration tests. I will focus mostly on implementing the business logic of the solution. I will test against what I have written and for example the calculator for the balance to see if the result returned is the expected output.
+
+**Follow-up prompt (after writing `BalanceCalculator`):**
+> I have completed the Balance Calculator. You can run the unit test with these parameters and lets see if it gives green.
+
+**What I used:** `tests/CreditLedger.UnitTests/Services/BalanceCalculatorTests.cs`, eight xUnit tests drafted by Claude against my `BalanceCalculator`.
+
+| Test | Input | Expected |
+| --- | --- | --- |
+| Mixed positive and negative (required) | +50.00, -20.25, +100.00, -4.25 | 125.50 |
+| Out-of-order `occurredAt` (required) | Same entries, shuffled times | 125.50 |
+| Empty history (required) | No entries | 0.00 |
+| Cents kept exact | 0.10 + 0.20 | 0.30 |
+| Negative balance allowed | +25.00, -100.00 | -75.00 |
+| Entry after `asOf` | 50.00 now, 999.00 one minute later | 50.00 |
+| Entry exactly at `asOf` | 10.00 at `asOf` | 10.00 |
+| Entry with a UTC offset | 13:30+02:00 (11:30 UTC) | Counted |
+
+**Result:** `dotnet test`: total 8, failed 0, succeeded 8.
+
+**My decisions:**
+- I wrote the business logic; Claude wrote the test code.
+- The expected values come from the brief's rules, not from reading my implementation, and I checked them by hand.
