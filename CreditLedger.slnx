@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CreditLedger.Api/CreditLedger.Api.csproj" />
+    <Project Path="src/CreditLedger.Core/CreditLedger.Core.csproj" />
+    <Project Path="src/CreditLedger.Infrastructure/CreditLedger.Infrastructure.csproj" />
+    <Project Path="src/CreditLedger.UI/CreditLedger.UI.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CreditLedger.IntegrationTests/CreditLedger.IntegrationTests.csproj" />
+    <Project Path="tests/CreditLedger.UnitTests/CreditLedger.UnitTests.csproj" />
+  </Folder>
+</Solution>
