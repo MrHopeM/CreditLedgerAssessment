@@ -64,9 +64,34 @@ Before the build, I used AI (Claude and Gemini) to plan the work, review my read
 - I wrote the business logic; Claude wrote the test code.
 - The expected values come from the brief's rules, not from reading my implementation, and I checked them by hand.
 
+## 3. Ensuring No Duplicates
+
+**Tool:** Claude 
+
+**Prompt:**
+> Is it possible to implement indempotency keys to fix the legacy bug of concurrent requests to mitigate for the duplicate adjustments issues? I am not sure on the implementation and how we can implement it on the solution. I know that these keys act as identifiers to avoid duplicating responses when a call is made concurrently.
+
+
+**Result:**
+
+Yes—implementing idempotency keys is the standard, production-grade way to eliminate duplicate adjustments under concurrent retries. In fact, you have two ways to implement them depending on whether you want to rely on a custom HTTP header (Idempotency-Key) or use the domain's existing externalAdjustmentId as a natural idempotency key.
+
+1. Choosing the Right Idempotency Key Strategy
+
+• Option A: Natural Domain Key (externalAdjustmentId) — Recommended for this Ledger
+	• How it works: Upstream callers already pass a unique event identifier ("externalAdjustmentId": "adj-2026-0042"). Treating externalAdjustmentId itself as the idempotency key requires zero API contract changes for callers and works even if different retry workers send the same event without sharing an HTTP header.
+  
+• Option B: Transport Header (Idempotency-Key HTTP Header + Dedicated Table)
+	• How it works: Callers send a unique Idempotency-Key header (usually a UUID) per logical operation. The API stores (IdempotencyKey, RequestHash, StatusCode, ResponseBody, CreatedAt) in a dedicated IdempotencyRecords table inside the same database transaction as the adjustment.
+	• When to pick Option B: Best when endpoints trigger multi-step side effects or mutable state changes where the entity itself cannot act as the cached response.
+
+**My decisions:**
+
+I went with Option A because for this solution it is the most fitting one to implement.
+
 ---
 
-## 3. Debugging LedgerService and fixing spelling
+## 4. Debugging LedgerService and fixing spelling
 
 **Tool:** Claude
 
@@ -84,7 +109,7 @@ Before the build, I used AI (Claude and Gemini) to plan the work, review my read
 
 ---
 
-## 4. MVC viewer (Task 3)
+## 5. MVC viewer (Task 3)
 
 **Tool:** Claude
 
