@@ -1,7 +1,17 @@
+using CreditLedger.UI.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+// Typed client for the ledger API. The base address must end with '/'.
+builder.Services.AddHttpClient<ILedgerApiClient, LedgerApiClient>(client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["LedgerApi:BaseUrl"]
+        ?? throw new InvalidOperationException("LedgerApi:BaseUrl is missing."));
+    client.Timeout = TimeSpan.FromSeconds(10);
+});
 
 var app = builder.Build();
 

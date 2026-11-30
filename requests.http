@@ -1,0 +1,37 @@
+@api = http://localhost:5178
+
+### New credit -> 201
+POST {{api}}/ledger/adjustments
+Content-Type: application/json
+
+{ "externalAdjustmentId": "adj-2026-0001", "customerId": "C00123", "amount": 300.00, "reason": "Return", "occurredAt": "2026-11-12T10:30:00Z", "notes": "RMA-441" }
+
+### New debit -> 201
+POST {{api}}/ledger/adjustments
+Content-Type: application/json
+
+{ "externalAdjustmentId": "adj-2026-0002", "customerId": "C00123", "amount": -24.50, "reason": "Service fee", "occurredAt": "2026-11-13T08:00:00Z" }
+
+### Retry of the first with a new reason -> 200, original returned
+POST {{api}}/ledger/adjustments
+Content-Type: application/json
+
+{ "externalAdjustmentId": "adj-2026-0001", "customerId": "C00123", "amount": 300.00, "reason": "Return (retry)", "occurredAt": "2026-11-12T10:30:02Z" }
+
+### Same id, different amount -> 409
+POST {{api}}/ledger/adjustments
+Content-Type: application/json
+
+{ "externalAdjustmentId": "adj-2026-0001", "customerId": "C00123", "amount": 999.00, "reason": "Return", "occurredAt": "2026-11-12T10:30:00Z" }
+
+### Three decimal places -> 400
+POST {{api}}/ledger/adjustments
+Content-Type: application/json
+
+{ "externalAdjustmentId": "adj-2026-0003", "customerId": "C00123", "amount": 10.005, "reason": "Test", "occurredAt": "2026-11-12T10:30:00Z" }
+
+### Balance -> 275.50
+GET {{api}}/ledger/customers/C00123/balance
+
+### Adjustments, newest first
+GET {{api}}/ledger/customers/C00123/adjustments

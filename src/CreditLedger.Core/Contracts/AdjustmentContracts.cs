@@ -23,8 +23,3 @@ public record CustomerBalanceResponse(
     string CustomerId,
     decimal Balance,
     DateTimeOffset AsOf);
-
-public class AdjustmentContracts
-{
-    
-}

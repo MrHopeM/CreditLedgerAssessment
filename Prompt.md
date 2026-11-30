@@ -63,3 +63,38 @@ Before the build, I used AI (Claude and Gemini) to plan the work, review my read
 **My decisions:**
 - I wrote the business logic; Claude wrote the test code.
 - The expected values come from the brief's rules, not from reading my implementation, and I checked them by hand.
+
+---
+
+## 3. Debugging LedgerService and fixing spelling
+
+**Tool:** Claude
+
+**Prompts:**
+> Please have a look at LedgerService.cs, there is an error when creating adjustments. I cannot figure out what the issue is because I have initialised them in RecordAdjustmentRequest in AdjustmentContracts.cs
+
+> You can go ahead and fix all the spelling mistakes
+
+**What Claude found and changed:**
+- `RecordAdjustmentAsync` took `RecordAdjustmentOutcome` (the result type) instead of `RecordAdjustmentRequest`, so none of the request properties existed. Fixed to `RecordAdjustmentRequest`.
+- Renamed `OccuredAt` to `OccurredAt` across the contracts, the entity and the calculator, so the API matches the brief's `occurredAt` JSON field.
+- Renamed the `customerid` parameter to `customerId` and reworded the 409 conflict message.
+
+**My decisions:** I reviewed each change and kept the business logic as I wrote it.
+
+---
+
+## 4. MVC viewer (Task 3)
+
+**Tool:** Claude
+
+**Prompt:**
+> Please crawl the project so far and lets see what needs to be done. I will hand over the UI task to you,
+
+**What Claude built (in `CreditLedger.UI`):**
+- `Services/ILedgerApiClient.cs` and `LedgerApiClient.cs`: a read-only typed `HttpClient` for the balance and adjustments endpoints.
+- `Services/LedgerApiDtos.cs`: the UI's own copies of the response shapes, so the UI references no other project.
+- `Models/BalanceLookupViewModel.cs`, the `Index` action in `HomeController`, and `Views/Home/Index.cshtml`.
+- The API base address in `appsettings.json` and the client registration in `Program.cs`.
+
+**My decisions:** I delegated the UI so I could spend my time on the business logic and the concurrency fix. The UI talks to the API over HTTP only, as the brief requires.

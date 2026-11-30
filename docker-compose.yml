@@ -1,0 +1,14 @@
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    container_name: creditledger-assessment-sql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Password@1"
+    ports:
+      - "1436:1433"
+    volumes:
+      - creditledger-assessment-data:/var/opt/mssql
+volumes:
+  creditledger-assessment-data:

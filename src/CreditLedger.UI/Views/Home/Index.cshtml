@@ -1,8 +1,69 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@using System.Globalization
+@model BalanceLookupViewModel
+@{
+    ViewData["Title"] = "Customer balance";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<h1 class="h3 mb-4">Customer balance</h1>
+
+<form method="get" asp-action="Index" class="mb-4" style="max-width: 28rem">
+    <label for="customerId" class="form-label">Customer ID</label>
+    <div class="input-group">
+        <input id="customerId" name="customerId" value="@Model.CustomerId" class="form-control"
+               placeholder="e.g. C00123" maxlength="50" autofocus />
+        <button type="submit" class="btn btn-primary">Look up</button>
+    </div>
+</form>
+
+@if (Model.ErrorMessage is not null)
+{
+    <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+}
+
+@if (Model.Balance is not null)
+{
+    <div class="card mb-4" style="max-width: 28rem">
+        <div class="card-body">
+            <div class="text-muted small">@Model.Balance.CustomerId</div>
+            <div class="display-6 @(Model.Balance.Balance < 0 ? "text-danger" : "")">
+                @Model.Balance.Balance.ToString("N2", CultureInfo.InvariantCulture)
+            </div>
+            <div class="text-muted small">As of @Model.Balance.AsOf.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss") UTC</div>
+        </div>
+    </div>
+
+    <h2 class="h5">Recent adjustments</h2>
+
+    @if (Model.RecentAdjustments.Count == 0)
+    {
+        <p class="text-muted">No adjustments for this customer yet.</p>
+    }
+    else
+    {
+        <table class="table table-sm align-middle">
+            <thead>
+                <tr>
+                    <th>Occurred (UTC)</th>
+                    <th>Reference</th>
+                    <th>Reason</th>
+                    <th>Notes</th>
+                    <th class="text-end">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var adjustment in Model.RecentAdjustments)
+                {
+                    <tr>
+                        <td>@adjustment.OccurredAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td><code>@adjustment.ExternalAdjustmentId</code></td>
+                        <td>@adjustment.Reason</td>
+                        <td class="text-muted">@adjustment.Notes</td>
+                        <td class="text-end @(adjustment.Amount < 0 ? "text-danger" : "text-success")">
+                            @adjustment.Amount.ToString("N2", CultureInfo.InvariantCulture)
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
