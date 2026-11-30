@@ -5,10 +5,8 @@ namespace CreditLedger.UnitTests.Services;
 
 public class BalanceCalculatorTests
 {
-    // A fixed "now" so results never depend on the real clock.
     private static readonly DateTimeOffset AsOf = new(2026, 11, 12, 12, 0, 0, TimeSpan.Zero);
 
-    // Builds a valid adjustment; each test only states the amount and when it happened.
     private static Adjustment Adj(decimal amount, DateTimeOffset occurredAt) =>
         Adjustment.Create(
             externalAdjustmentId: $"adj-{Guid.NewGuid():N}",
@@ -19,8 +17,6 @@ public class BalanceCalculatorTests
             notes: null,
             createdAt: AsOf);
 
-    // Required by the brief: a mix of positive and negative adjustments.
-    // 50.00 - 20.25 + 100.00 - 4.25 = 125.50
     [Fact]
     public void Calculate_MixedPositiveAndNegative_ReturnsNetBalance()
     {
@@ -37,7 +33,6 @@ public class BalanceCalculatorTests
         Assert.Equal(125.50m, balance);
     }
 
-    // Required by the brief: out-of-order occurredAt values give the same result.
     [Fact]
     public void Calculate_OutOfOrderOccurredAt_ReturnsSameBalance()
     {
@@ -54,7 +49,6 @@ public class BalanceCalculatorTests
         Assert.Equal(125.50m, balance);
     }
 
-    // Required by the brief: empty history means a zero balance.
     [Fact]
     public void Calculate_EmptyHistory_ReturnsZero()
     {
@@ -63,7 +57,6 @@ public class BalanceCalculatorTests
         Assert.Equal(0.00m, balance);
     }
 
-    // "Do not lose cents": 0.10 + 0.20 is exactly 0.30 with decimal (not with double).
     [Fact]
     public void Calculate_SmallAmounts_KeepsCentsExact()
     {
@@ -74,7 +67,6 @@ public class BalanceCalculatorTests
         Assert.Equal(0.30m, balance);
     }
 
-    // The brief allows negative balances.
     [Fact]
     public void Calculate_MoreDebitsThanCredits_ReturnsNegativeBalance()
     {
@@ -85,7 +77,6 @@ public class BalanceCalculatorTests
         Assert.Equal(-75.00m, balance);
     }
 
-    // "As of now": an entry that happens after asOf is not counted yet.
     [Fact]
     public void Calculate_EntryAfterAsOf_IsExcluded()
     {
@@ -96,7 +87,6 @@ public class BalanceCalculatorTests
         Assert.Equal(50.00m, balance);
     }
 
-    // An entry exactly at asOf has happened, so it counts (boundary of the <= filter).
     [Fact]
     public void Calculate_EntryExactlyAtAsOf_IsIncluded()
     {
@@ -107,7 +97,6 @@ public class BalanceCalculatorTests
         Assert.Equal(10.00m, balance);
     }
 
-    // Offsets compare as instants: 13:30 at +02:00 is 11:30 UTC, before asOf (12:00 UTC).
     [Fact]
     public void Calculate_EntryWithOffset_IsComparedInUtc()
     {

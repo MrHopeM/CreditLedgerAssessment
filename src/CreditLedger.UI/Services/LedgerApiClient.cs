@@ -2,8 +2,6 @@ using System.Net.Http.Json;
 
 namespace CreditLedger.UI.Services;
 
-// Typed HttpClient: IHttpClientFactory manages connections and the base address.
-// Non-success responses throw HttpRequestException; the controller turns them into messages.
 public sealed class LedgerApiClient(HttpClient http) : ILedgerApiClient
 {
     public Task<BalanceDto?> GetBalanceAsync(string customerId, CancellationToken cancellationToken) =>

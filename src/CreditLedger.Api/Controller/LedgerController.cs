@@ -9,7 +9,7 @@ namespace CreditLedger.Api.Controller;
 [ApiController]
 [Route("ledger")]
 public class LedgerController(
-    LedgerService ledgerservice,
+    LedgerService ledgerService,
     IValidator<RecordAdjustmentRequest> validator) : ControllerBase
 {
     [HttpPost("adjustments")]
@@ -31,7 +31,7 @@ public class LedgerController(
             return ValidationProblem(ModelState);
         }
 
-        var outcome = await ledgerservice.RecordAdjustmentAsync(request, cancellationToken);
+        var outcome = await ledgerService.RecordAdjustmentAsync(request, cancellationToken);
 
         return outcome switch
         {
@@ -66,7 +66,7 @@ public class LedgerController(
         if (string.IsNullOrWhiteSpace(customerId))
             return BadRequest(new ProblemDetails { Title = "Customer ID is required" });
 
-        var balance = await ledgerservice.GetBalanceAsync(customerId, cancellationToken);
+        var balance = await ledgerService.GetBalanceAsync(customerId, cancellationToken);
         return Ok(balance);
     }
 
@@ -81,7 +81,7 @@ public class LedgerController(
         if (string.IsNullOrWhiteSpace(customerId))
             return BadRequest(new ProblemDetails { Title = "Customer ID is required" });
 
-        var adjustments = await ledgerservice.GetCustomerAdjustmentAsync(customerId, cancellationToken);
+        var adjustments = await ledgerService.GetCustomerAdjustmentAsync(customerId, cancellationToken);
         return Ok(adjustments);
     }
 }

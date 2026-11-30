@@ -2,7 +2,6 @@ using CreditLedger.UI.Services;
 
 namespace CreditLedger.UI.Models;
 
-// Everything the page needs; the view only displays it.
 public sealed class BalanceLookupViewModel
 {
     public string? CustomerId { get; set; }

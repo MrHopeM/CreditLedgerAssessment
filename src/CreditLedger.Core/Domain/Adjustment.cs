@@ -43,17 +43,17 @@ public class Adjustment
 
         if (trimmedExternalId.Length > ExternalAdjustmentIdMaxLength)
             throw new ArgumentException($"External adjustment ID cannot exceed {ExternalAdjustmentIdMaxLength}",
-                nameof(ExternalAdjustmentIdMaxLength));
+                nameof(externalAdjustmentId));
 
         if (trimmedCustomerId.Length > CustomerIdMaxLength)
             throw new ArgumentException($"Customer Id cannot exceed {CustomerIdMaxLength}",
-                nameof(CustomerIdMaxLength));
+                nameof(customerId));
 
         if (trimmedReason.Length > ReasonMaxLength)
-            throw new ArgumentException($"Reason cannot exceed {ReasonMaxLength}", nameof(ReasonMaxLength));
+            throw new ArgumentException($"Reason cannot exceed {ReasonMaxLength}", nameof(reason));
 
         if (trimmedNotes is not null && trimmedNotes.Length > NotesMaxLength)
-            throw new ArgumentException($"Notes cannot exceed {NotesMaxLength} characters", nameof(NotesMaxLength));
+            throw new ArgumentException($"Notes cannot exceed {NotesMaxLength} characters", nameof(notes));
 
         if (amount == 0)
             throw new ArgumentException("Amount cannot be zero", nameof(amount));

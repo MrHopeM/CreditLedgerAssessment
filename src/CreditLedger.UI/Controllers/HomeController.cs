@@ -6,12 +6,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CreditLedger.UI.Controllers;
 
-// Read-only ops page: enter a customer ID, see the balance and the most recent adjustments.
 public class HomeController(ILedgerApiClient ledgerApi, ILogger<HomeController> logger) : Controller
 {
     private const int RecentCount = 10;
 
-    // GET /?customerId=C00123 — a GET form keeps lookups bookmarkable and safe to refresh.
     [HttpGet]
     public async Task<IActionResult> Index(string? customerId, CancellationToken cancellationToken)
     {
@@ -26,7 +24,6 @@ public class HomeController(ILedgerApiClient ledgerApi, ILogger<HomeController> 
         {
             model.Balance = await ledgerApi.GetBalanceAsync(model.CustomerId, cancellationToken);
 
-            // The API returns newest first; the page shows the latest few.
             var adjustments = await ledgerApi.GetAdjustmentsAsync(model.CustomerId, cancellationToken);
             model.RecentAdjustments = adjustments.Take(RecentCount).ToList();
         }

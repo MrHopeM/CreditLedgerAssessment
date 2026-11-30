@@ -69,7 +69,7 @@ public class LedgerService
         CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(customerId))
-            throw new ArgumentNullException("Customer Id is required", nameof(customerId));
+            throw new ArgumentException("Customer Id is required", nameof(customerId));
         
         var trimmedCustomerId = customerId.Trim();
         var asOfUtc = _timeProvider.GetUtcNow();
@@ -83,7 +83,7 @@ public class LedgerService
         CancellationToken cancellationToken = default)
     {
         if(string.IsNullOrWhiteSpace(customerId))
-            throw new ArgumentNullException("Customer Id is required", nameof(customerId));
+            throw new ArgumentException("Customer Id is required", nameof(customerId));
 
         var items = await _reader.GetByCustomerAsync(customerId.Trim(), cancellationToken);
         return items.Select(ToResponse).ToList();
