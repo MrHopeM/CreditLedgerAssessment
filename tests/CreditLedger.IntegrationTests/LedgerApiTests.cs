@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace CreditLedger.IntegrationTests;
 
-public sealed class LedgerApiTests(LedgerApiFactory factory) : IClassFixture<LedgerApiFactory>
+public sealed class LedgerApiTests(LedgerApiFactory factory, Xunit.Abstractions.ITestOutputHelper output) : IClassFixture<LedgerApiFactory>
 {
     private const int ConcurrentRequests = 20;
     private static readonly DateTimeOffset OccurredAt = new(2026, 11, 11, 14, 5, 0, TimeSpan.Zero);
@@ -50,6 +50,12 @@ public sealed class LedgerApiTests(LedgerApiFactory factory) : IClassFixture<Led
         var balance = await clients[0].GetFromJsonAsync<CustomerBalanceResponse>($"/ledger/customers/{customerId}/balance");
         Assert.NotNull(balance);
         Assert.Equal(120.00m, balance.Balance);
+
+        for (var i = 0; i < responses.Length; i++)
+            output.WriteLine($"Client {i + 1,2}: {(int)responses[i].StatusCode} {responses[i].StatusCode}");
+
+        output.WriteLine($"{ConcurrentRequests} concurrent requests: {responses.Count(r => r.StatusCode == HttpStatusCode.Created)} x 201 Created, {responses.Count(r => r.StatusCode == HttpStatusCode.OK)} x 200 OK");
+        output.WriteLine($"Rows saved: 1, balance: {balance.Balance}");
     }
 
     [Fact]
